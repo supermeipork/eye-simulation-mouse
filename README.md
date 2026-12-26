@@ -1,42 +1,58 @@
-# Industrial AI Eye-Mouse (基于 MediaPipe 的虚拟眼控鼠标)
+# Industrial AI Eye-Mouse
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
-![MediaPipe](https://img.shields.io/badge/MediaPipe-Latest-green.svg)
-![OpenCV](https://img.shields.io/badge/OpenCV-Latest-orange.svg)
+**Move your head to point. Wink to click.** Each eye controls the button on its side.
 
-## 📖 项目简介
-本项目是一个高性能、低延迟的视觉交互系统，允许用户通过**头部运动**控制鼠标光标，并通过**单眼眨眼 (Wink)** 实现鼠标的点击功能。该系统专为辅助交互、工业免手操作或极客体验设计。
+<p align="center">
+  <a href="gesture_recognition_eye_patch.py#L119-L174" title="Read the tracking and click logic"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/supermeipork/eye-simulation-mouse/main/docs/wink.svg#still"><img width="100%" src="docs/wink.svg" alt="Illustrated demo. A robot moves its head, selects a star with a left wink and opens a menu with a right wink."></picture></a>
+  <br>
+  <sub>Illustrated demo · 动作示意图</sub>
+</p>
 
+The gold dot marks the spot between your eyes. MediaPipe tracks [landmark 168](gesture_recognition_eye_patch.py#L41-L53) and the script moves the pointer [one seventh of the remaining distance](gesture_recognition_eye_patch.py#L126-L148) each frame. A quick wink sends a real mouse click.
 
+## Try it on a desktop
 
-## ✨ 核心特性
-* **高精度追踪**：基于 MediaPipe Face Mesh 468 个面部关键点，开启瞳孔细化追踪。
-* **智能点击判定**：采用 EAR (Eye Aspect Ratio) 算法结合差值判定，精准区分正常眨眼与功能性眨眼。
-* **极简操作**：
-    * **移动**：以眉心 (Landmark 168) 为锚点，通过头部微动控制光标。
-    * **左键点击**：闭左眼（物理左眼）。
-    * **右键点击**：闭右眼（物理右眼）。
-* **平滑系统**：内置一阶低通滤波平滑算法，消除摄像头噪声带来的光标抖动。
+Use a webcam and a fresh Python 3.11 environment. [Download the project](https://github.com/supermeipork/eye-simulation-mouse/archive/refs/heads/main.zip), unzip it and run these commands in the project folder.
 
-## 🛠️ 安装说明
+```sh
+python -m pip install mediapipe==0.10.21 opencv-contrib-python==4.11.0.86 numpy==1.26.4 pyautogui==0.9.54
+```
 
-### 1. 环境依赖
-确保你已安装 Python 3.8+，然后安装以下库：
+**Start over an empty desktop.** The script [disables PyAutoGUI’s corner fail-safe](gesture_recognition_eye_patch.py#L34-L37). Keep the camera preview focused and press **q** to quit. If the preview loses focus, interrupt the process from the terminal with **Ctrl+C**.
 
-bash
-pip install opencv-python mediapipe pyautogui numpy
+```sh
+python gesture_recognition_eye_patch.py
+```
 
-使用指南
-启动程序：
-直接运行脚本。程序启动后会开启摄像头预览窗口。
+Center your face in the preview. Move the yellow dot inside the purple rectangle. Try a short wink once the pointer settles. Holding one eye shut can trigger another click after half a second.
 
-校准位置：
-确保面部处于画面中心。画面中会出现一个紫色方框，这是你的操作感应区。
+## What counts as a wink?
 
-参数微调（根据个人情况修改代码开头）：
+The script measures the [eye aspect ratio (EAR)](gesture_recognition_eye_patch.py#L61-L74) of each eye. A smaller value means the eyelids are closer together. The default [click rule](gesture_recognition_eye_patch.py#L154-L174) requires one value below `0.18` and a gap greater than `0.04` between the two eyes.
 
-SMOOTHENING：值越大光标越稳，但延迟感略增。
+| Example input | Left EAR | Right EAR | Output |
+| --- | ---: | ---: | --- |
+| Both eyes shut | 0.12 | 0.12 | No click |
+| Left wink | 0.12 | 0.30 | Left click |
+| Right wink | 0.29 | 0.11 | Right click |
 
-EAR_THRESHOLD：如果你发现眨眼没反应，尝试调大此值；如果容易误触发，调小此值。
+These examples use synthetic landmarks and assume the corresponding button is off cooldown. Camera position, lighting and head angle can all affect the measurements.
 
-FRAME_MARGIN：方框越小，鼠标灵敏度越高。
+## 中文使用指南
+
+这是一个基于 MediaPipe Face Mesh 的虚拟眼控鼠标。**头部微动控制光标，左眼单眨触发左键，右眼单眨触发右键。** 程序用眉心位置控制方向，视线单独移动时光标不会跟随。
+
+1. 准备摄像头和独立的 Python 3.11 环境，在项目目录运行上面的安装命令。
+2. 先切到空白桌面，再启动脚本。程序会直接移动和点击系统鼠标，已关闭移到屏幕角落停止的功能。让预览窗口保持焦点，按 **q** 退出，也可以回到终端按 **Ctrl+C** 中断。
+3. 正对摄像头，观察紫色框里的黄色眉心点。先试移动，再短暂单眨一侧眼睛。持续闭眼可能每隔半秒再次点击。
+
+### 参数微调
+
+看预览窗口右上角的左右眼 EAR 数值，再调整[脚本开头的参数](gesture_recognition_eye_patch.py#L20-L32)。
+
+| 参数 | 默认值 | 调整效果 |
+| --- | --- | --- |
+| `SMOOTHENING` | 7.0 | 越大越平稳，跟随也越慢 |
+| `EAR_THRESHOLD` | 0.18 | 眨眼没反应可略微调高，误触多可调低 |
+| `FRAME_MARGIN_X` / `FRAME_MARGIN_Y` | 150 / 120 | 增大边距会缩小紫色框，移动相同距离时光标走得更远 |
+| `CLICK_COOLDOWN` | 0.5 秒 | 左右键分别计时，调大可延长同一侧的点击间隔 |
