@@ -3,7 +3,7 @@
 **Move your head to point. Wink to click.** Each eye controls the button on its side.
 
 <p align="center">
-  <a href="gesture_recognition_eye_patch.py#L119-L174" title="Read the tracking and click logic"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/supermeipork/eye-simulation-mouse/main/docs/wink.svg#still"><img width="100%" src="docs/wink.svg" alt="Illustrated demo. A robot moves its head, selects a star with a left wink and opens a menu with a right wink."></picture></a>
+  <a href="gesture_recognition_eye_patch.py#L119-L174" title="Read the tracking and click logic"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/supermeipork/eye-simulation-mouse@dfaaa6da2c72fb9a1a5d12829110a5b11bcd1ceb/docs/still/wink.svg"><img width="100%" src="https://cdn.jsdelivr.net/gh/supermeipork/eye-simulation-mouse@a2824d0ab419c1fa39c356c5eb3a71b561e5fad1/docs/wink.svg" alt="Illustrated demo. A robot moves its head, selects a star with a left wink and opens a menu with a right wink."></picture></a>
   <br>
   <sub>Illustrated demo · 动作示意图</sub>
 </p>
@@ -15,7 +15,8 @@ The gold dot marks the spot between your eyes. MediaPipe tracks [landmark 168](g
 Use a webcam and a fresh Python 3.11 environment. [Download the project](https://github.com/supermeipork/eye-simulation-mouse/archive/refs/heads/main.zip), unzip it and run these commands in the project folder.
 
 ```sh
-python -m pip install mediapipe==0.10.21 opencv-contrib-python==4.11.0.86 numpy==1.26.4 pyautogui==0.9.54
+python -m pip install numpy==1.26.4 opencv-contrib-python==4.11.0.86
+python -m pip install mediapipe==0.10.21 pyautogui==0.9.54
 ```
 
 **Start over an empty desktop.** The script [disables PyAutoGUI’s corner fail-safe](gesture_recognition_eye_patch.py#L34-L37). Keep the camera preview focused and press **q** to quit. If the preview loses focus, interrupt the process from the terminal with **Ctrl+C**.
